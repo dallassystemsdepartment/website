@@ -1,0 +1,142 @@
+---
+import SectionHeader from '@components/ui/SectionHeader.astro';
+import { formatDuration, resolveMediaImage } from '@lib/formatters';
+import type { AcademyPlan } from '@models/academy';
+
+interface Props {
+  plans: AcademyPlan[];
+  showViewAll?: boolean;
+  maxItems?: number;
+}
+
+const { plans, showViewAll = false, maxItems } = Astro.props;
+const displayedPlans = maxItems ? plans.slice(0, maxItems) : plans;
+---
+
+<section id="cursos" class="bg-light-surface-container-low border-y border-light-outline-variant/50 py-16">
+  <div class="max-w-7xl mx-auto px-6 sm:px-8">
+    <div data-reveal="up" class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      <div class="flex flex-col gap-2">
+        <SectionHeader
+          eyebrow="OFERTA ACADÉMICA 2026"
+          title="Programas y Cursos"
+          description="Formación intensiva con práctica real en salón, docentes activos en la industria y experiencias editoriales que impulsan tu carrera."
+        />
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filtrar cursos por modalidad">
+        <button
+          type="button"
+          data-course-filter="todos"
+          aria-selected="true"
+          class="course-filter-btn btn-dynamic px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg"
+        >
+          Todos
+        </button>
+        <button
+          type="button"
+          data-course-filter="completo"
+          aria-selected="false"
+          class="course-filter-btn btn-dynamic px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-label-lg hover:border-light-primary hover:text-light-primary"
+        >
+          Carreras Completas
+        </button>
+        <button
+          type="button"
+          data-course-filter="curso"
+          aria-selected="false"
+          class="course-filter-btn btn-dynamic px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-label-lg hover:border-light-primary hover:text-light-primary"
+        >
+          Cursos
+        </button>
+        <button
+          type="button"
+          data-course-filter="taller"
+          aria-selected="false"
+          class="course-filter-btn btn-dynamic px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-label-lg hover:border-light-primary hover:text-light-primary"
+        >
+          Especialización
+        </button>
+      </div>
+    </div>
+
+    <!-- Courses Grid (Enlarged Photos, No Costs/Schedules, Scroll Reveal + Dynamic Hover) -->
+    <div
+      id="courses-grid"
+      data-max-items={maxItems ?? ''}
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 items-stretch"
+    >
+      {
+        displayedPlans.map((plan, index) => (
+          <article
+            data-reveal="up"
+            style={`--reveal-delay: ${(index % 3) * 90}ms;`}
+            data-course-category={plan.categoryKey}
+            data-course-title={plan.name.toLowerCase()}
+            data-plan-id={plan.id}
+            class="course-card card-dynamic group bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant overflow-hidden shadow-sm flex flex-col justify-between"
+          >
+            <div class="flex flex-col">
+              <!-- Large Editorial Cover Photo -->
+              <div class="relative w-full h-64 overflow-hidden bg-light-surface-container-low">
+                <img
+                  src={resolveMediaImage(
+                    plan.image,
+                    index % 3 === 1 ? 'color' : index % 3 === 2 ? 'hero' : 'plan'
+                  )}
+                  alt={plan.name}
+                  loading="lazy"
+                  class="w-full h-full object-cover object-top img-zoom"
+                />
+              </div>
+
+              <div class="p-6 flex flex-col gap-2">
+                <h3 class="font-title text-title-lg text-light-on-surface group-hover:text-light-primary transition-colors">
+                  {plan.name}
+                </h3>
+                <p class="font-label text-meta text-light-primary tabular-nums">
+                  {plan.typeLabel} · {plan.durationLabel || formatDuration(plan.durationMonths)}
+                </p>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  {plan.description}
+                </p>
+              </div>
+            </div>
+
+            <footer class="px-6 py-4 border-t border-light-outline-variant/70 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                data-open-syllabus={plan.id}
+                class="inline-flex items-center gap-1.5 font-label text-label-lg text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm"
+              >
+                <span>Descubrir Programa</span>
+                <span class="material-symbols-outlined text-[18px] arrow-nudge" aria-hidden="true">
+                  arrow_forward
+                </span>
+              </button>
+            </footer>
+          </article>
+        ))
+      }
+    </div>
+
+    <p id="courses-empty-state" hidden class="mt-8 text-center font-body text-body-md text-light-on-surface-variant">
+      No se encontraron programas que coincidan con tu búsqueda.
+    </p>
+
+    {
+      showViewAll && (
+        <div data-reveal="up" class="mt-10 flex justify-center">
+          <a
+            href="/cursos"
+            class="btn-dynamic group inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline font-label text-label-lg hover:border-light-primary hover:text-light-primary"
+          >
+            <span>Ver Catálogo Completo de Programas</span>
+            <span class="material-symbols-outlined text-[18px] arrow-nudge" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      )
+    }
+  </div>
+</section>

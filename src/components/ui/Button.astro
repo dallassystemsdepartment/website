@@ -1,0 +1,82 @@
+---
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  variant?: 'primary' | 'secondary' | 'outline';
+  size?: 'md' | 'lg';
+  icon?: string;
+  iconPosition?: 'left' | 'right';
+  class?: string;
+  id?: string;
+  ariaLabel?: string;
+}
+
+const {
+  href,
+  type = 'button',
+  variant = 'primary',
+  size = 'lg',
+  icon,
+  iconPosition = 'right',
+  class: className = '',
+  id,
+  ariaLabel,
+} = Astro.props;
+
+const variantClasses = {
+  primary:
+    'bg-light-primary text-light-on-primary shadow-sm hover:bg-light-primary-container',
+  secondary:
+    'bg-light-surface-container-lowest text-light-on-surface border border-light-outline hover:bg-light-surface-container-low hover:border-light-primary hover:text-light-primary',
+  outline:
+    'bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary hover:text-light-primary',
+};
+
+const sizeClasses = {
+  md: 'px-5 py-2.5',
+  lg: 'px-6 py-3.5',
+};
+
+const classes = [
+  'group btn-dynamic inline-flex items-center justify-center gap-2 rounded-full font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary',
+  variantClasses[variant],
+  sizeClasses[size],
+  className,
+];
+---
+
+{
+  href ? (
+    <a id={id} href={href} aria-label={ariaLabel} class:list={classes}>
+      {icon && iconPosition === 'left' && (
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      <span>
+        <slot />
+      </span>
+      {icon && iconPosition === 'right' && (
+        <span class="material-symbols-outlined text-[18px] arrow-nudge" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+    </a>
+  ) : (
+    <button id={id} type={type} aria-label={ariaLabel} class:list={classes}>
+      {icon && iconPosition === 'left' && (
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      <span>
+        <slot />
+      </span>
+      {icon && iconPosition === 'right' && (
+        <span class="material-symbols-outlined text-[18px] arrow-nudge" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+    </button>
+  )
+}

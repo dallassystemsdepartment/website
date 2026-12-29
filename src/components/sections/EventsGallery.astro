@@ -1,0 +1,128 @@
+---
+import SectionHeader from '@components/ui/SectionHeader.astro';
+import { formatDateES, resolveMediaImage } from '@lib/formatters';
+import type { AcademyArticle, AcademyEvent } from '@models/academy';
+
+interface Props {
+  events: AcademyEvent[];
+  articles: AcademyArticle[];
+  maxItems?: number;
+}
+
+const { events, articles, maxItems = 6 } = Astro.props;
+
+interface GalleryCard {
+  id: string;
+  title: string;
+  description: string;
+  badge: string;
+  category: 'eventos' | 'excursiones';
+  date: string;
+  image: string;
+}
+
+const combined: GalleryCard[] = [
+  ...events.map((ev, i) => ({
+    id: `ev-${ev.id}`,
+    title: ev.title,
+    description: ev.description,
+    badge: ev.typeLabel || 'Evento',
+    category: ev.galleryCategory,
+    date: ev.date,
+    image: resolveMediaImage(
+      ev.image,
+      ev.galleryCategory === 'excursiones'
+        ? i % 2 === 0
+          ? 'backstage'
+          : 'excursion'
+        : 'event'
+    ),
+  })),
+  ...articles
+    .filter((a) => !events.some((ev) => ev.title.toLowerCase() === a.title.toLowerCase()))
+    .map((art) => ({
+      id: `art-${art.id}`,
+      title: art.title,
+      description: art.summary,
+      badge: art.typeLabel || 'Comunidad',
+      category: art.galleryCategory,
+      date: art.date,
+      image: resolveMediaImage(
+        art.image,
+        art.galleryCategory === 'excursiones' ? 'excursion' : 'event'
+      ),
+    })),
+].slice(0, maxItems);
+---
+
+<section id="eventos" class="max-w-7xl mx-auto px-6 sm:px-8 py-16">
+  <div data-reveal="up" class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+    <SectionHeader
+      eyebrow="VIDA ESTUDIANTIL"
+      title="Fotografías de Eventos y Excursiones"
+      description="Nuestros estudiantes participan en seminarios internacionales, pasarelas de alta peluquería, batallas creativas, visitas técnicas y galas anuales de graduación."
+    />
+
+    <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filtrar galería de eventos">
+      <button
+        type="button"
+        data-gallery-filter="todos"
+        aria-selected="true"
+        class="gallery-filter-btn btn-dynamic px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg"
+      >
+        Todos
+      </button>
+      <button
+        type="button"
+        data-gallery-filter="eventos"
+        aria-selected="false"
+        class="gallery-filter-btn btn-dynamic px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-label-lg hover:border-light-primary hover:text-light-primary"
+      >
+        Galas y Pasarelas
+      </button>
+      <button
+        type="button"
+        data-gallery-filter="excursiones"
+        aria-selected="false"
+        class="gallery-filter-btn btn-dynamic px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-label-lg hover:border-light-primary hover:text-light-primary"
+      >
+        Excursiones
+      </button>
+    </div>
+  </div>
+
+  <!-- Enlarged Gallery Cards (h-80 photos) -->
+  <div id="events-gallery-grid" class="grid grid-cols-1 md:grid-cols-3 gap-7">
+    {
+      combined.map((item, idx) => (
+        <figure
+          data-reveal="up"
+          style={`--reveal-delay: ${(idx % 3) * 90}ms;`}
+          data-gallery-category={item.category}
+          data-gallery-title={item.title.toLowerCase()}
+          class="gallery-item card-dynamic group bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant overflow-hidden shadow-sm flex flex-col"
+        >
+          <div class="relative h-80 overflow-hidden bg-light-surface-container-low">
+            <img
+              src={item.image}
+              alt={item.title}
+              loading="lazy"
+              class="w-full h-full object-cover img-zoom"
+            />
+          </div>
+          <figcaption class="p-6 flex flex-col gap-1.5 flex-1">
+            <span class="font-label text-meta tabular-nums text-light-primary uppercase">
+              {item.badge}{item.date ? ` · ${formatDateES(item.date)}` : ''}
+            </span>
+            <h3 class="font-title text-title-lg text-light-on-surface group-hover:text-light-primary transition-colors">
+              {item.title}
+            </h3>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              {item.description}
+            </p>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</section>

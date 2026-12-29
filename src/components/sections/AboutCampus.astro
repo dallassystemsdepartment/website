@@ -1,0 +1,110 @@
+---
+import { BRANCHES, SITE_CONFIG } from '@config/site';
+import { buildWhatsAppUrl } from '@lib/formatters';
+import type { BranchInfo } from '@models/academy';
+
+interface Props {
+  branches?: BranchInfo[];
+  settings?: Record<string, string>;
+}
+
+const { branches = BRANCHES, settings = {} } = Astro.props;
+const mision = settings.mision;
+const vision = settings.vision;
+---
+
+<section id="nosotros" class="bg-light-surface-container-lowest border-y border-light-outline-variant/60 py-16">
+  <div class="max-w-7xl mx-auto px-6 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+    <!-- Left Institutional Info -->
+    <div data-reveal="left" class="lg:col-span-6 flex flex-col gap-5">
+      <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance">
+        Calidad que distingue desde hace más de 15 años
+      </h2>
+      <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+        En <strong class="text-light-on-surface">Moderna Dallas</strong> combinamos la disciplina técnica de la alta peluquería con la práctica real de la cosmetología moderna. Nuestras tres sedes en Quillacollo, Sacaba y Tiquipaya cuentan con estaciones profesionales, laboratorio de colorimetría y salón abierto al público.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+        <div class="card-dynamic p-5 rounded-xl bg-light-surface-container-low border border-light-outline-variant/60 flex items-start gap-3">
+          <span class="material-symbols-outlined text-light-primary text-[22px] shrink-0" aria-hidden="true">
+            verified
+          </span>
+          <div>
+            <h3 class="font-title text-title-md text-light-on-surface">
+              {mision ? 'Nuestra Misión' : 'Formación Certificada'}
+            </h3>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-0.5 text-pretty">
+              {mision || 'Mallas curriculares estructuradas por módulos con certificación y alta empleabilidad.'}
+            </p>
+          </div>
+        </div>
+        <div class="card-dynamic p-5 rounded-xl bg-light-surface-container-low border border-light-outline-variant/60 flex items-start gap-3">
+          <span class="material-symbols-outlined text-light-primary text-[22px] shrink-0" aria-hidden="true">
+            groups
+          </span>
+          <div>
+            <h3 class="font-title text-title-md text-light-on-surface">
+              {vision ? 'Nuestra Visión' : 'Docentes Activos'}
+            </h3>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-0.5 text-pretty">
+              {vision || 'Estilistas, coloristas y cosmetólogos en ejercicio que guían cada práctica real.'}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Card: All 3 Campuses Shown Together (No Schedules) -->
+    <div data-reveal="right" class="lg:col-span-6 bg-light-surface-container-low rounded-2xl border border-light-outline-variant p-6 sm:p-8 flex flex-col gap-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-light-outline-variant pb-4">
+        <span class="font-title text-title-lg text-light-on-surface">Nuestras 3 Sedes</span>
+        <span class="font-label text-meta text-light-on-surface-variant uppercase">Cochabamba, Bolivia</span>
+      </div>
+
+      <div class="flex flex-col gap-4">
+        {
+          branches.map((branch, idx) => (
+            <div
+              data-reveal="up"
+              style={`--reveal-delay: ${idx * 80}ms;`}
+              class="card-dynamic rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/70 p-4 flex flex-col gap-1.5"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-title text-title-md text-light-on-surface flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">
+                    location_on
+                  </span>
+                  <span>{branch.label}</span>
+                </h3>
+                <span class="font-label text-meta tabular-nums text-light-primary tabular-nums">
+                  Tel: {branch.phones.join(' · ')}
+                </span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                {branch.shortAddress}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="pt-3 border-t border-light-outline-variant/70 flex flex-wrap items-center justify-between gap-3">
+        <span class="font-body text-body-md text-light-primary font-semibold">
+          Inscripciones abiertas en las 3 sedes
+        </span>
+        <a
+          href={buildWhatsAppUrl(
+            settings.whatsapp_principal || SITE_CONFIG.whatsappNumber,
+            'Hola Moderna Dallas, quisiera agendar una visita a la academia.'
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-dynamic group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:border-light-primary hover:text-light-primary"
+        >
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_month</span>
+          <span>Agendar Visita</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

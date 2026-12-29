@@ -1,0 +1,101 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import AboutCampus from '@components/sections/AboutCampus.astro';
+import { BRANCHES, SITE_CONFIG } from '@config/site';
+import { fetchHomeData } from '@lib/academy-service';
+import { resolveMediaImage } from '@lib/formatters';
+
+const homeData = await fetchHomeData();
+---
+
+<BaseLayout
+  title={`Nosotros y Sedes | ${SITE_CONFIG.name}`}
+  description="Más de 15 años formando estilistas, coloristas y cosmetólogos líderes en Quillacollo, Sacaba y Tiquipaya. Conoce nuestra metodología y equipo docente."
+  currentPath="/nosotros"
+  initialData={homeData}
+>
+  <section class="max-w-7xl mx-auto px-6 sm:px-8 pt-12 pb-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 flex flex-col gap-5">
+        <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+          Más de 15 Años <span class="font-display italic font-medium">Elevando la</span>{' '}
+          <span class="text-brand-crimson">Alta Peluquería</span>
+        </h1>
+        <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+          Academia Moderna Dallas nació con la convicción de transformar el talento creativo en carreras sólidas y rentables. Hoy somos referentes en Quillacollo, Sacaba y Tiquipaya con tres campus equipados para prácticas clínicas y editoriales reales.
+        </p>
+
+        <div class="grid grid-cols-3 gap-6 pt-5 border-t border-light-outline-variant/70">
+          <div>
+            <span class="font-headline text-headline-md text-light-primary tabular-nums block">
+              +{homeData.stats.yearsExperience}
+            </span>
+            <span class="font-body text-body-md text-light-on-surface-variant">Años de trayectoria</span>
+          </div>
+          <div>
+            <span class="font-headline text-headline-md text-light-primary tabular-nums block">
+              {BRANCHES.length}
+            </span>
+            <span class="font-body text-body-md text-light-on-surface-variant">Sedes activas</span>
+          </div>
+          <div>
+            <span class="font-headline text-headline-md text-light-primary tabular-nums block">
+              {homeData.stats.employabilityRate}%
+            </span>
+            <span class="font-body text-body-md text-light-on-surface-variant">Inserción laboral</span>
+          </div>
+        </div>
+      </div>
+
+      <div data-reveal="right" class="lg:col-span-5">
+        <div class="group rounded-2xl overflow-hidden border border-light-outline-variant shadow-md">
+          <img
+            src="/images/excursion-masterclass-runway.jpg"
+            alt="Clases prácticas en Moderna Dallas"
+            class="w-full h-[460px] object-cover img-zoom"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <AboutCampus branches={homeData.branches} settings={homeData.settings} />
+
+  {
+    homeData.teachers.length > 0 && (
+      <section class="max-w-7xl mx-auto px-6 sm:px-8 py-16">
+        <div class="mb-8">
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+            Docentes Especialistas en Ejercicio
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {homeData.teachers.slice(0, 4).map((teacher, idx) => (
+            <article
+              data-reveal="up"
+              style={`--reveal-delay: ${idx * 80}ms;`}
+              class="card-dynamic group bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant overflow-hidden shadow-sm"
+            >
+              <div class="h-72 overflow-hidden bg-light-surface-container-low">
+                <img
+                  src={resolveMediaImage(
+                    teacher.photo,
+                    idx % 3 === 0 ? 'hero' : idx % 3 === 1 ? 'color' : 'plan'
+                  )}
+                  alt={teacher.fullName}
+                  loading="lazy"
+                  class="w-full h-full object-cover object-top img-zoom"
+                />
+              </div>
+              <div class="p-5 flex flex-col gap-1">
+                <h3 class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors">{teacher.fullName}</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant">{teacher.profession}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

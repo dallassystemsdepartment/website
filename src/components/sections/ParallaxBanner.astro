@@ -1,0 +1,64 @@
+---
+import Button from '@components/ui/Button.astro';
+---
+
+<section
+  aria-label="Experiencia práctica en Moderna Dallas"
+  class="relative overflow-hidden py-24 sm:py-32 my-4"
+>
+  <!-- Parallax Background Image Layer -->
+  <div
+    data-parallax-bg="0.22"
+    aria-hidden="true"
+    class="parallax-layer absolute -inset-y-24 inset-x-0 bg-cover bg-center scale-110 pointer-events-none"
+    style="background-image: url('/images/event-fashion-backstage.jpg');"
+  >
+  </div>
+
+  <!-- Editorial Scrim Gradient -->
+  <div
+    aria-hidden="true"
+    class="absolute inset-0 bg-gradient-to-r from-[#1B1C1B]/90 via-[#1B1C1B]/75 to-[#8C000D]/55"
+  >
+  </div>
+
+  <!-- Subtle Decorative Frame -->
+  <div
+    aria-hidden="true"
+    class="hidden sm:block absolute inset-6 border border-white/15 rounded-2xl pointer-events-none"
+  >
+  </div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-6 sm:px-8">
+    <div
+      data-reveal="up"
+      class="max-w-3xl flex flex-col items-start gap-6 text-white"
+    >
+      <h2 class="font-headline text-headline-lg-mobile sm:text-[42px] sm:leading-[50px] font-extrabold text-white text-balance">
+        Transforma tu Pasión en{' '}
+        <span class="font-display italic font-medium text-light-inverse-primary">
+          una Carrera de Alta Peluquería
+        </span>
+      </h2>
+
+      <p class="font-body text-body-lg text-white/85 max-w-2xl text-pretty">
+        Desde pasarelas y sesiones editoriales hasta laboratorios reales de colorimetría y estética, cada práctica te prepara para destacar con técnica, criterio artístico y confianza profesional.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-4 pt-2">
+        <Button href="/cursos" variant="primary" size="lg" icon="arrow_forward">
+          Descubrir Programas
+        </Button>
+        <a
+          href="/contacto"
+          class="btn-dynamic group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/35 font-label text-label-lg hover:bg-white hover:text-light-on-surface"
+        >
+          <span>Visitar Nuestras Sedes</span>
+          <span class="material-symbols-outlined text-[18px] arrow-nudge" aria-hidden="true">
+            location_on
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

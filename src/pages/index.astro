@@ -1,0 +1,38 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import HeroSection from '@components/sections/HeroSection.astro';
+import BentoShowcase from '@components/sections/BentoShowcase.astro';
+import CoursesSection from '@components/sections/CoursesSection.astro';
+import ParallaxBanner from '@components/sections/ParallaxBanner.astro';
+import EventsGallery from '@components/sections/EventsGallery.astro';
+import AboutCampus from '@components/sections/AboutCampus.astro';
+import { SITE_CONFIG } from '@config/site';
+import { fetchHomeData } from '@lib/academy-service';
+
+const homeData = await fetchHomeData();
+---
+
+<BaseLayout
+  title={SITE_CONFIG.fullName}
+  description={SITE_CONFIG.description}
+  currentPath="/"
+  initialData={homeData}
+>
+  <HeroSection stats={homeData.stats} slides={homeData.sliders} />
+  <BentoShowcase
+    plans={homeData.plans}
+    events={homeData.events}
+  />
+  <CoursesSection
+    plans={homeData.plans}
+    maxItems={6}
+    showViewAll={true}
+  />
+  <ParallaxBanner />
+  <EventsGallery
+    events={homeData.events}
+    articles={homeData.articles}
+    maxItems={3}
+  />
+  <AboutCampus branches={homeData.branches} settings={homeData.settings} />
+</BaseLayout>

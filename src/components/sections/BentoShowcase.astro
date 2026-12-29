@@ -1,0 +1,194 @@
+---
+import Button from '@components/ui/Button.astro';
+import SectionHeader from '@components/ui/SectionHeader.astro';
+import { formatDuration, resolveMediaImage } from '@lib/formatters';
+import type { AcademyEvent, AcademyPlan } from '@models/academy';
+
+interface Props {
+  plans: AcademyPlan[];
+  events: AcademyEvent[];
+}
+
+const { plans, events } = Astro.props;
+
+const featuredEvent = events[0];
+const backstageEvent = events[1] ?? events[0];
+const masterclassEvent = events[2] ?? events[0];
+const planOne = plans[0];
+const planTwo = plans[1] ?? plans[0];
+const planThree = plans[2] ?? plans[0];
+---
+
+<section class="max-w-7xl mx-auto px-6 sm:px-8 py-14">
+  <div data-reveal="up" class="flex flex-wrap items-end justify-between gap-4 mb-8">
+    <SectionHeader
+      eyebrow="NUESTRO IMPACTO"
+      title="Comunidad, Eventos y Promociones"
+    />
+
+    <Button href="/eventos" variant="secondary" size="md" icon="arrow_forward">
+      Ver Todo
+    </Button>
+  </div>
+
+  <!-- Enlarged Editorial Bento Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+    <!-- Column 1: Gala (Larger) + Cosmetología Clínica -->
+    <div class="md:col-span-4 flex flex-col gap-6">
+      <a
+        href="/eventos"
+        data-reveal="up"
+        style="--reveal-delay: 40ms;"
+        class="card-dynamic group relative rounded-2xl overflow-hidden bg-light-inverse-surface h-72 block shadow-sm border border-transparent"
+      >
+        <img
+          src={resolveMediaImage(featuredEvent?.image, 'event')}
+          alt={featuredEvent?.title || 'Gala de Graduación Moderna Dallas'}
+          loading="lazy"
+          class="w-full h-full object-cover img-zoom"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-light-scrim/85 via-light-scrim/20 to-transparent"></div>
+        <div class="absolute bottom-5 left-5 right-5 flex flex-col gap-1">
+          <span class="font-label text-meta uppercase text-white/80 tracking-wider">
+            {featuredEvent?.typeLabel || 'Eventos'}
+          </span>
+          <h3 class="font-title text-title-lg text-light-on-primary">
+            {featuredEvent?.title || 'Gala de Graduación 2026'}
+          </h3>
+        </div>
+      </a>
+
+      <article
+        data-reveal="up"
+        style="--reveal-delay: 120ms;"
+        class="card-dynamic group bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 flex-1"
+      >
+        <div class="flex flex-col gap-1.5">
+          <h3 class="font-title text-title-lg text-light-on-surface group-hover:text-light-primary transition-colors">
+            {planThree?.shortName || 'Cosmetología Clínica'}
+          </h3>
+          <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">
+            {planThree ? `${planThree.durationLabel || formatDuration(planThree.durationMonths)} · ${planThree.typeLabel}` : '6 Meses · Certificación Oficial'}
+          </p>
+          <a
+            href="#cursos"
+            class="font-label text-label-lg text-light-primary hover:underline mt-1 inline-flex items-center gap-1"
+          >
+            <span>Ver plan</span>
+            <span class="material-symbols-outlined text-[16px] arrow-nudge" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+        <div class="w-full sm:w-32 h-36 sm:h-32 rounded-xl overflow-hidden shrink-0 bg-light-surface-container-low">
+          <img
+            src={resolveMediaImage(planThree?.image, 'plan')}
+            alt={planThree?.name || 'Cosmetología Clínica'}
+            loading="lazy"
+            class="w-full h-full object-cover img-zoom"
+          />
+        </div>
+      </article>
+    </div>
+
+    <!-- Column 2: Backstage Runway Tall Editorial Card -->
+    <div class="md:col-span-3 flex">
+      <a
+        href="/eventos"
+        data-reveal="up"
+        style="--reveal-delay: 140ms;"
+        class="card-dynamic group relative rounded-2xl overflow-hidden bg-light-inverse-surface w-full min-h-[440px] block shadow-sm border border-transparent"
+      >
+        <img
+          src={resolveMediaImage(backstageEvent?.image, 'backstage')}
+          alt={backstageEvent?.title || 'Backstage Runway Fashion Week'}
+          loading="lazy"
+          class="w-full h-full object-cover img-zoom"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-light-scrim/90 via-light-scrim/35 to-transparent"></div>
+        <div class="absolute bottom-5 left-5 right-5 flex flex-col gap-1">
+          <span class="font-label text-meta uppercase text-white/80 tracking-wider">
+            {backstageEvent?.typeLabel || 'Pasarela'}
+          </span>
+          <h3 class="font-title text-title-lg text-light-on-primary">
+            {backstageEvent?.title || 'Backstage Runway: Fashion Week'}
+          </h3>
+        </div>
+      </a>
+    </div>
+
+    <!-- Column 3: Estilismo Pro + Excursiones & Masterclasses + Colorimetría -->
+    <div class="md:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-6">
+      <!-- Estilismo Pro (Full-width larger photo) -->
+      <article
+        data-reveal="up"
+        style="--reveal-delay: 180ms;"
+        class="card-dynamic group bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-5 shadow-sm flex flex-col justify-between gap-3"
+      >
+        <div class="w-full h-40 rounded-xl overflow-hidden bg-light-surface-container-low">
+          <img
+            src={resolveMediaImage(planOne?.image, 'plan')}
+            alt={planOne?.name || 'Estilismo Pro'}
+            loading="lazy"
+            class="w-full h-full object-cover img-zoom"
+          />
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <h3 class="font-title text-title-lg text-light-on-surface group-hover:text-light-primary transition-colors">
+            {planOne?.shortName || 'Estilismo Pro'}
+          </h3>
+          <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">
+            {planOne ? `${planOne.durationLabel || formatDuration(planOne.durationMonths)} · ${planOne.typeLabel}` : '12 Meses · Carrera Completa'}
+          </p>
+        </div>
+      </article>
+
+      <!-- Excursiones & Masterclasses (Larger photo) -->
+      <a
+        href="/eventos"
+        data-reveal="up"
+        style="--reveal-delay: 240ms;"
+        class="card-dynamic group bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-5 shadow-sm flex flex-col justify-between gap-3"
+      >
+        <div class="w-full h-40 rounded-xl overflow-hidden bg-light-surface-container-low">
+          <img
+            src={resolveMediaImage(masterclassEvent?.image, 'excursion')}
+            alt={masterclassEvent?.title || 'Excursiones y Masterclasses en vivo'}
+            loading="lazy"
+            class="w-full h-full object-cover img-zoom"
+          />
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <h3 class="font-title text-title-lg text-light-on-surface group-hover:text-light-primary transition-colors">
+            Excursiones &amp; Masterclasses
+          </h3>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            Talleres en vivo y visitas técnicas
+          </p>
+        </div>
+      </a>
+
+      <!-- Colorimetría Avanzada (Spans 2 cols with larger photo) -->
+      <article
+        data-reveal="up"
+        style="--reveal-delay: 280ms;"
+        class="card-dynamic group sm:col-span-2 bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-5"
+      >
+        <div class="flex flex-col gap-1.5">
+          <h3 class="font-title text-title-lg text-light-on-surface group-hover:text-light-primary transition-colors">
+            {planTwo?.shortName || 'Colorimetría Avanzada'}
+          </h3>
+          <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">
+            {planTwo ? `${planTwo.durationLabel || formatDuration(planTwo.durationMonths)} · ${planTwo.description.slice(0, 78)}...` : '6 Meses · Balayage, Corrección y Química Capilar'}
+          </p>
+        </div>
+        <div class="w-full sm:w-44 h-36 sm:h-32 rounded-xl overflow-hidden shrink-0 bg-light-surface-container-low">
+          <img
+            src={resolveMediaImage(planTwo?.image, 'color')}
+            alt={planTwo?.name || 'Colorimetría Avanzada'}
+            loading="lazy"
+            class="w-full h-full object-cover img-zoom"
+          />
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

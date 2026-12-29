@@ -1,0 +1,398 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '@config/site';
+import { fetchHomeData, fetchLandingData } from '@lib/academy-service';
+import { buildWhatsAppUrl, formatDuration, resolveMediaImage } from '@lib/formatters';
+
+const [homeData, landingData] = await Promise.all([fetchHomeData(), fetchLandingData()]);
+const { config, courses } = landingData;
+const heroImg = resolveMediaImage(config.hero_imagen_url, 'hero');
+const waPhone = landingData.settings?.whatsapp_principal || homeData.settings?.whatsapp_principal || SITE_CONFIG.whatsappNumber;
+---
+
+<BaseLayout
+  title={`Inscripciones y Postulación | ${SITE_CONFIG.name}`}
+  description={config.subtitulo || SITE_CONFIG.description}
+  ogImage={heroImg}
+  currentPath="/inscripciones"
+  initialData={homeData}
+>
+  <!-- High-Conversion Hero + Enrollment Lead Form -->
+  <section
+    id="landing-hero"
+    class="relative overflow-hidden max-w-7xl mx-auto px-6 sm:px-8 pt-10 pb-16 lg:pt-14 lg:pb-20"
+  >
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-light-secondary-container/75 blur-3xl -z-10"
+    >
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <!-- Left: Editable Value Proposition + Editorial Photo -->
+      <div data-reveal="left" class="lg:col-span-6 flex flex-col gap-5">
+        <h1
+          id="landing-title"
+          class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance"
+        >
+          {config.titulo}
+        </h1>
+
+        <p
+          id="landing-subtitle"
+          class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose"
+        >
+          {config.subtitulo}
+        </p>
+
+        {
+          (config.badge_texto || config.urgencia_texto) && (
+            <div
+              id="landing-urgency-pill"
+              class="flex flex-col gap-1 pt-3 border-t border-light-outline-variant/70 font-label text-label-sm text-light-on-surface-variant"
+            >
+              {config.badge_texto && (
+                <span id="landing-badge" class="text-light-primary uppercase tracking-wider">
+                  {config.badge_texto}
+                </span>
+              )}
+              {config.urgencia_texto && (
+                <span id="landing-urgency-text">{config.urgencia_texto}</span>
+              )}
+            </div>
+          )
+        }
+
+        <div class="mt-2 rounded-2xl overflow-hidden border border-light-outline-variant/70 bg-light-surface-container-low shadow-md">
+          <img
+            id="landing-hero-img"
+            src={heroImg}
+            alt={config.titulo}
+            loading="eager"
+            fetchpriority="high"
+            class="w-full h-80 sm:h-[380px] object-cover object-top"
+          />
+        </div>
+      </div>
+
+      <!-- Right: Student Lead Capture Form -->
+      <div
+        id="landing-form-card"
+        data-reveal="right"
+        class="lg:col-span-6 bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-6 sm:p-8 shadow-lg"
+      >
+        <div class="flex flex-col gap-1.5 mb-6">
+          <h2 id="landing-form-title" class="font-headline text-headline-md text-light-on-surface">
+            {config.form_titulo || 'Postula a tu Programa Favorito'}
+          </h2>
+          <p id="landing-form-subtitle" class="font-body text-body-md text-light-on-surface-variant">
+            {config.form_subtitulo || 'Elige el curso o plan de tu interés y un asesor te contactará hoy mismo.'}
+          </p>
+        </div>
+
+        <div
+          id="landing-form-feedback"
+          hidden
+          role="status"
+          aria-live="polite"
+          class="mb-5 rounded-xl px-4 py-3.5 font-body text-body-md"
+        ></div>
+
+        <form id="landing-lead-form" class="flex flex-col gap-4" novalidate>
+          <!-- Honeypot -->
+          <div class="sr-only" aria-hidden="true">
+            <label for="landing-website">Sitio web</label>
+            <input id="landing-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="landing-course-select" class="font-label text-label-sm uppercase text-light-on-surface-variant">
+              Curso o Plan de interés *
+            </label>
+            <select
+              id="landing-course-select"
+              name="programa"
+              required
+              class="rounded-xl border border-light-outline-variant bg-light-surface px-4 py-3 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+            >
+              <option value="">Selecciona un programa...</option>
+              {
+                courses.map((plan) => (
+                  <option
+                    value={plan.name}
+                    data-plan-id={landingData.source === 'api' ? String(plan.id) : ''}
+                  >
+                    {plan.name} ({plan.durationLabel || formatDuration(plan.durationMonths)})
+                  </option>
+                ))
+              }
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="landing-sucursal" class="font-label text-label-sm uppercase text-light-on-surface-variant">
+                Sede de preferencia *
+              </label>
+              <select
+                id="landing-sucursal"
+                name="sucursal"
+                required
+                class="rounded-xl border border-light-outline-variant bg-light-surface px-4 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+              >
+                <option value="quillacollo">Quillacollo (Sede Principal)</option>
+                <option value="sacaba">Sacaba</option>
+                <option value="tiquipaya">Tiquipaya</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="landing-turno" class="font-label text-label-sm uppercase text-light-on-surface-variant">
+                Turno preferido
+              </label>
+              <select
+                id="landing-turno"
+                name="turno_preferido"
+                class="rounded-xl border border-light-outline-variant bg-light-surface px-4 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+              >
+                <option value="Por definir">Por definir</option>
+                <option value="Mañana">Mañana</option>
+                <option value="Tarde">Tarde</option>
+                <option value="Noche">Noche</option>
+                <option value="Sábado">Sábado</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="landing-nombre" class="font-label text-label-sm uppercase text-light-on-surface-variant">
+                Nombre completo *
+              </label>
+              <input
+                id="landing-nombre"
+                name="nombre"
+                type="text"
+                required
+                minlength="3"
+                maxlength="100"
+                autocomplete="name"
+                placeholder="Ej. Valeria Rojas"
+                class="rounded-xl border border-light-outline-variant bg-light-surface px-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+              />
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="landing-celular" class="font-label text-label-sm uppercase text-light-on-surface-variant">
+                Celular / WhatsApp *
+              </label>
+              <input
+                id="landing-celular"
+                name="celular"
+                type="tel"
+                required
+                minlength="7"
+                maxlength="30"
+                autocomplete="tel"
+                placeholder="Ej. 70712345"
+                class="rounded-xl border border-light-outline-variant bg-light-surface px-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="landing-email" class="font-label text-label-sm uppercase text-light-on-surface-variant">
+              Correo electrónico (opcional)
+            </label>
+            <input
+              id="landing-email"
+              name="email"
+              type="email"
+              maxlength="120"
+              autocomplete="email"
+              placeholder="tu@correo.com"
+              class="rounded-xl border border-light-outline-variant bg-light-surface px-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="landing-observacion" class="font-label text-label-sm uppercase text-light-on-surface-variant">
+              Consulta adicional (opcional)
+            </label>
+            <textarea
+              id="landing-observacion"
+              name="observacion"
+              rows="2"
+              maxlength="1000"
+              placeholder="¿Cuándo te gustaría iniciar o qué dudas tienes?"
+              class="rounded-xl border border-light-outline-variant bg-light-surface px-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+            ></textarea>
+          </div>
+
+          <button
+            id="landing-submit-btn"
+            type="submit"
+            class="mt-2 w-full btn-dynamic group inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-md hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <span id="landing-submit-label">{config.cta_texto || 'Solicitar Mi Cupo Ahora'}</span>
+            <span class="material-symbols-outlined text-[18px] arrow-nudge" aria-hidden="true">arrow_forward</span>
+          </button>
+
+          <p class="text-center font-body text-[13px] text-light-on-surface-variant">
+            Sin compromiso. Un asesor te brindará fechas de inicio, turnos y requisitos por WhatsApp.
+          </p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Editable Benefits Section -->
+  <section class="bg-light-surface-container-low border-y border-light-outline-variant/60 py-14">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8">
+      <div class="max-w-2xl mb-8">
+        <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+          Formación diseñada para destacar desde el primer día
+        </h2>
+      </div>
+
+      <div id="landing-benefits-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {
+          config.beneficios_json.map((item, idx) => (
+            <article
+              data-reveal="up"
+              style={`--reveal-delay: ${idx * 70}ms;`}
+              class="card-dynamic bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-6 shadow-sm flex flex-col gap-2"
+            >
+              <h3 class="font-title text-title-md text-light-on-surface">{item.titulo}</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                {item.descripcion}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Visual Program Cards (Click to pre-select in form) -->
+  <section class="max-w-7xl mx-auto px-6 sm:px-8 py-16">
+    <div class="max-w-2xl mb-8">
+      <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+        Elige la carrera o curso ideal para ti
+      </h2>
+    </div>
+
+    <div id="landing-courses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {
+        courses.map((plan, index) => (
+          <article
+            data-reveal="up"
+            style={`--reveal-delay: ${(index % 3) * 80}ms;`}
+            class="card-dynamic group bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant overflow-hidden shadow-sm flex flex-col justify-between"
+          >
+            <div>
+              <div class="relative h-56 overflow-hidden bg-light-surface-container-low">
+                <img
+                  src={resolveMediaImage(plan.image, index % 3 === 1 ? 'color' : index % 3 === 2 ? 'hero' : 'plan')}
+                  alt={plan.name}
+                  loading="lazy"
+                  class="w-full h-full object-cover object-top img-zoom"
+                />
+              </div>
+              <div class="p-6 flex flex-col gap-2">
+                <h3 class="font-title text-title-lg text-light-on-surface">{plan.name}</h3>
+                <p class="font-label text-meta text-light-primary tabular-nums">
+                  {plan.typeLabel} · {plan.durationLabel || formatDuration(plan.durationMonths)}
+                </p>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  {plan.description}
+                </p>
+              </div>
+            </div>
+
+            <footer class="px-6 py-4 border-t border-light-outline-variant/70">
+              <button
+                type="button"
+                data-select-landing-course={plan.name}
+                class="w-full btn-dynamic inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg hover:bg-light-primary hover:text-light-on-primary transition-colors"
+              >
+                <span>Elegir este programa</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </footer>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Editable Landing Photo Gallery -->
+  <section class="bg-light-surface-container-low border-t border-light-outline-variant/60 py-16">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8">
+      <div class="max-w-2xl mb-8">
+        <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+          Así se vive Moderna Dallas por dentro
+        </h2>
+      </div>
+
+      <div id="landing-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {
+          config.galeria_json.map((photo, idx) => (
+            <figure
+              data-reveal="up"
+              style={`--reveal-delay: ${idx * 70}ms;`}
+              class="card-dynamic group rounded-2xl overflow-hidden bg-light-surface-container-lowest border border-light-outline-variant shadow-sm flex flex-col"
+            >
+              <div class="h-60 overflow-hidden bg-light-surface-container-low">
+                <img
+                  src={resolveMediaImage(photo.imagen_url, 'event')}
+                  alt={photo.caption || 'Experiencia Moderna Dallas'}
+                  loading="lazy"
+                  class="w-full h-full object-cover img-zoom"
+                />
+              </div>
+              {photo.caption && (
+                <figcaption class="p-4 font-body text-body-md text-light-on-surface-variant">
+                  {photo.caption}
+                </figcaption>
+              )}
+            </figure>
+          ))
+        }
+      </div>
+
+      {
+        config.testimonio_texto && (
+          <div
+            id="landing-testimonial-section"
+            data-reveal="up"
+            class="mt-12 rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant p-8 sm:p-10 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+          >
+            <div class="flex flex-col gap-3 max-w-2xl">
+              <p id="landing-testimonial-text" class="font-display italic text-headline-md text-light-on-surface text-pretty">
+                “{config.testimonio_texto}”
+              </p>
+              {config.testimonio_autor && (
+                <span id="landing-testimonial-author" class="font-label text-label-sm uppercase text-light-primary tracking-wider">
+                  — {config.testimonio_autor}
+                </span>
+              )}
+            </div>
+            <a
+              href={buildWhatsAppUrl(
+                waPhone,
+                'Hola Moderna Dallas, vi la página de inscripciones y deseo reservar mi cupo.'
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-dynamic shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container"
+            >
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+              <span>Hablar con Admisiones</span>
+            </a>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

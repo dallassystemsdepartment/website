@@ -1,0 +1,223 @@
+---
+import Button from '@components/ui/Button.astro';
+import { resolveMediaImage } from '@lib/formatters';
+import type { AcademySlider, AcademyStats } from '@models/academy';
+
+interface Props {
+  stats: AcademyStats;
+  slides?: AcademySlider[];
+  slide?: AcademySlider;
+}
+
+const { stats, slides: slidesProp, slide } = Astro.props;
+const slides: AcademySlider[] =
+  slidesProp && slidesProp.length > 0
+    ? slidesProp
+    : slide
+      ? [slide]
+      : [
+          {
+            id: 1,
+            title: 'Domina el Futuro de la Estética y Alta Peluquería',
+            description:
+              'Formación de vanguardia en peluquería, colorimetría y alta cosmetología en Quillacollo, Sacaba y Tiquipaya. Tu carrera profesional comienza aquí con 70% de práctica en salón real.',
+            buttonLabel: 'Explorar Programas',
+            buttonLink: '#cursos',
+            image: '/images/hero-editorial-model.jpg',
+          },
+        ];
+
+const firstSlide = slides[0];
+const heroSubtitle =
+  firstSlide?.description ||
+  'Formación de vanguardia en peluquería, colorimetría y alta cosmetología en Quillacollo, Sacaba y Tiquipaya. Tu carrera profesional comienza aquí con 70% de práctica en salón real.';
+
+function splitHeadline(rawTitle?: string): { lead: string; accent: string } {
+  const clean = (rawTitle || 'Domina el Futuro de la Estética y Alta Peluquería').trim();
+  const words = clean.split(/\s+/);
+  if (words.length <= 2) {
+    return { lead: '', accent: clean };
+  }
+  return {
+    lead: words.slice(0, -2).join(' '),
+    accent: words.slice(-2).join(' '),
+  };
+}
+
+const initialHeadline = splitHeadline(firstSlide?.title);
+---
+
+<section id="inicio" class="relative overflow-hidden max-w-7xl mx-auto px-6 sm:px-8 pt-10 pb-16 lg:pt-14 lg:pb-24">
+  <!-- Subtle Ambient Parallax Decorative Blobs -->
+  <div
+    data-parallax="0.16"
+    aria-hidden="true"
+    class="parallax-layer pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-light-secondary-container/70 blur-3xl -z-10"
+  >
+  </div>
+  <div
+    data-parallax="-0.12"
+    aria-hidden="true"
+    class="parallax-layer pointer-events-none absolute bottom-0 -left-24 w-80 h-80 rounded-full bg-light-surface-variant/45 blur-3xl -z-10"
+  >
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
+    <!-- Left Editorial Copy -->
+    <div data-reveal="left" class="lg:col-span-6 flex flex-col items-start gap-6">
+      <div id="hero-copy-stage" class="flex flex-col gap-5">
+        <h1
+          id="hero-title"
+          class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance"
+        >
+          {initialHeadline.lead && <>{initialHeadline.lead}{' '}</>}
+          <span class="text-brand-crimson">{initialHeadline.accent}</span>
+        </h1>
+
+        <p
+          id="hero-subtitle"
+          class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty"
+        >
+          {heroSubtitle}
+        </p>
+
+        <p class="font-label text-meta text-light-on-surface-variant uppercase tracking-wider">
+          Quillacollo · Sacaba · Tiquipaya
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 pt-2">
+        <Button href="#cursos" variant="primary" size="lg" icon="arrow_forward">
+          Explorar Programas
+        </Button>
+
+        <Button href="#nosotros" variant="secondary" size="lg">
+          Conoce la Academia
+        </Button>
+      </div>
+
+      <!-- Slider Controls & Indicators (shown when there are 2+ slides) -->
+      <div
+        id="hero-slider-controls"
+        hidden={slides.length <= 1}
+        class="flex items-center gap-3 pt-2"
+        aria-label="Controles del carrusel principal"
+      >
+        <div class="inline-flex items-center gap-1.5">
+          <button
+            id="hero-prev-btn"
+            type="button"
+            aria-label="Slide anterior"
+            class="w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary hover:text-light-primary inline-flex items-center justify-center transition-colors"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <button
+            id="hero-next-btn"
+            type="button"
+            aria-label="Siguiente slide"
+            class="w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary hover:text-light-primary inline-flex items-center justify-center transition-colors"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="hero-slider-dots" class="flex items-center gap-2" role="tablist" aria-label="Seleccionar diapositiva">
+          {
+            slides.map((item, idx) => (
+              <button
+                type="button"
+                role="tab"
+                data-hero-dot={idx}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                aria-label={`Ver slide ${idx + 1}: ${item.title}`}
+                class:list={[
+                  'relative h-2.5 rounded-full overflow-hidden transition-all duration-300',
+                  idx === 0
+                    ? 'w-8 bg-light-outline-variant/70'
+                    : 'w-2.5 bg-light-outline-variant hover:bg-light-outline',
+                ]}
+              >
+                {idx === 0 && (
+                  <span class="hero-dot-progress absolute inset-0 rounded-full bg-light-primary block" />
+                )}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Editorial Portrait (Larger & High Impact) + Floating Stats -->
+    <div data-reveal="right" class="lg:col-span-6 relative flex justify-center lg:justify-end">
+      <div class="relative w-full max-w-lg group">
+        <!-- Architectural Crosshair Accent -->
+        <div
+          aria-hidden="true"
+          class="hidden sm:block absolute -top-4 -right-4 w-28 h-28 border-t-2 border-r-2 border-light-primary/60 pointer-events-none transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1"
+        >
+        </div>
+
+        <!-- Crossfade Portrait Frame -->
+        <div
+          id="hero-slides-stage"
+          class="relative rounded-2xl overflow-hidden bg-light-surface-container-low border border-light-outline-variant/60 shadow-lg h-[460px] sm:h-[540px]"
+        >
+          {
+            slides.map((item, idx) => (
+              <img
+                id={idx === 0 ? 'hero-editorial-img' : undefined}
+                data-hero-slide-img={idx}
+                src={resolveMediaImage(item.image, 'hero')}
+                alt={item.title || 'Estilismo editorial de alta peluquería en Academia Moderna Dallas'}
+                width="760"
+                height="920"
+                loading={idx === 0 ? 'eager' : 'lazy'}
+                fetchpriority={idx === 0 ? 'high' : 'auto'}
+                class:list={[
+                  'hero-slide-img absolute inset-0 w-full h-full object-cover object-top',
+                  idx === 0 ? 'is-active' : 'pointer-events-none',
+                ]}
+              />
+            ))
+          }
+        </div>
+
+        <!-- Vertical Mono Tag -->
+        <span
+          aria-hidden="true"
+          class="vertical-watermark hidden sm:block absolute -right-7 bottom-8 font-label text-meta tabular-nums text-light-on-surface-variant tracking-widest uppercase"
+        >
+          MODERNA DALLAS // ACADEMIA
+        </span>
+
+        <!-- Floating Frosted Stats Card -->
+        <div class="card-dynamic relative sm:absolute sm:-left-16 sm:bottom-8 z-20 mt-4 sm:mt-0 bg-light-surface-container-lowest/95 backdrop-blur-md border border-light-outline-variant/70 rounded-xl px-6 py-4 shadow-md flex items-center gap-6">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-headline text-headline-md text-light-primary tabular-nums">
+              +{stats.yearsExperience}
+            </span>
+            <span class="font-body text-body-md text-light-on-surface-variant">
+              Años Formando Líderes
+            </span>
+          </div>
+
+          <div class="w-px h-10 bg-light-outline-variant"></div>
+
+          <div class="flex flex-col gap-0.5">
+            <span class="font-headline text-headline-md text-light-on-surface tabular-nums">
+              {stats.employabilityRate}%
+            </span>
+            <span class="font-body text-body-md text-light-on-surface-variant">
+              Empleabilidad
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,240 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '@config/site';
+import { fetchHomeData } from '@lib/academy-service';
+import { buildWhatsAppUrl } from '@lib/formatters';
+
+const homeData = await fetchHomeData();
+const contactEmail = homeData.settings?.email_admisiones || SITE_CONFIG.email;
+const mainPhone = homeData.settings?.telefono_principal || '4599255 - 63186858';
+const schedule = homeData.settings?.horarios_atencion || SITE_CONFIG.schedule;
+---
+
+<BaseLayout
+  title={`Contacto y Sedes | ${SITE_CONFIG.name}`}
+  description="Envíanos un mensaje o visítanos en Quillacollo, Sacaba o Tiquipaya. Conoce nuestras tres sedes y escríbenos por WhatsApp."
+  currentPath="/contacto"
+  initialData={homeData}
+>
+  <section class="max-w-7xl mx-auto px-6 sm:px-8 pt-12 pb-20">
+    <div data-reveal="up" class="flex flex-col gap-4 max-w-3xl mb-10">
+      <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+        Escríbenos o visítanos en <span class="font-display italic font-medium">Quillacollo, Sacaba</span>{' '}
+        <span class="text-brand-crimson">y Tiquipaya</span>
+      </h1>
+      <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+        Déjanos tu consulta en el formulario y nuestro equipo de admisiones te responderá a la brevedad, o contáctanos directamente en cualquiera de nuestras tres sedes.
+      </p>
+    </div>
+
+    <!-- Contact Form + Quick Info -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-14 items-start">
+      <div
+        data-reveal="up"
+        class="lg:col-span-7 bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-6 sm:p-8 shadow-sm"
+      >
+        <div class="flex flex-col gap-1.5 mb-6">
+          <h2 class="font-headline text-headline-md text-light-on-surface">
+            Envíanos tu mensaje
+          </h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            Completa tus datos y consulta sobre carreras, cursos, horarios o inscripciones.
+          </p>
+        </div>
+
+        <div
+          id="contact-form-feedback"
+          hidden
+          role="status"
+          aria-live="polite"
+          class="mb-5 rounded-xl px-4 py-3 font-body text-body-md"
+        ></div>
+
+        <form id="contact-lead-form" class="flex flex-col gap-4" novalidate>
+          <!-- Anti-spam honeypot -->
+          <div class="sr-only" aria-hidden="true">
+            <label for="contact-website">Sitio web</label>
+            <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="contact-nombre" class="font-label text-label-sm uppercase text-light-on-surface-variant">
+                Nombre completo *
+              </label>
+              <input
+                id="contact-nombre"
+                name="nombre"
+                type="text"
+                required
+                minlength="3"
+                maxlength="100"
+                autocomplete="name"
+                placeholder="Ej. María Fernández"
+                class="rounded-xl border border-light-outline-variant bg-light-surface px-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+              />
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="contact-celular" class="font-label text-label-sm uppercase text-light-on-surface-variant">
+                Celular / WhatsApp *
+              </label>
+              <input
+                id="contact-celular"
+                name="celular"
+                type="tel"
+                required
+                minlength="7"
+                maxlength="30"
+                autocomplete="tel"
+                placeholder="Ej. 70712345"
+                class="rounded-xl border border-light-outline-variant bg-light-surface px-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="contact-email" class="font-label text-label-sm uppercase text-light-on-surface-variant">
+              Correo electrónico
+            </label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              maxlength="120"
+              autocomplete="email"
+              placeholder="tu@correo.com (opcional)"
+              class="rounded-xl border border-light-outline-variant bg-light-surface px-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="contact-mensaje" class="font-label text-label-sm uppercase text-light-on-surface-variant">
+              Mensaje *
+            </label>
+            <textarea
+              id="contact-mensaje"
+              name="observacion"
+              rows="4"
+              required
+              maxlength="2000"
+              placeholder="Cuéntanos en qué podemos ayudarte..."
+              class="rounded-xl border border-light-outline-variant bg-light-surface px-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+            ></textarea>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-4">
+            <p class="font-body text-[13px] text-light-on-surface-variant">
+              * Campos obligatorios. Tu información es confidencial.
+            </p>
+            <button
+              id="contact-submit-btn"
+              type="submit"
+              class="btn-dynamic group inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <span id="contact-submit-label">Enviar Mensaje</span>
+              <span class="material-symbols-outlined text-[18px] arrow-nudge" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <aside
+        data-reveal="up"
+        style="--reveal-delay: 100ms;"
+        class="lg:col-span-5 bg-light-surface-container-low rounded-2xl border border-light-outline-variant p-6 sm:p-8 flex flex-col gap-6"
+      >
+        <div class="flex flex-col gap-1.5">
+          <h2 class="font-headline text-headline-md text-light-on-surface">
+            Canales de Admisiones
+          </h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            También puedes comunicarte directamente con nuestras oficinas para agendar una visita guiada a los salones y laboratorios.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-4 border-t border-light-outline-variant/70 pt-5">
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Teléfono Principal</span>
+            <span class="font-title text-title-md text-light-on-surface tabular-nums">{mainPhone}</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Correo de Admisiones</span>
+            <a href={`mailto:${contactEmail}`} class="font-body text-body-md text-light-primary hover:underline break-all">
+              {contactEmail}
+            </a>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Horarios de Atención</span>
+            <span class="font-body text-body-md text-light-on-surface-variant">{schedule}</span>
+          </div>
+        </div>
+
+        <a
+          href={buildWhatsAppUrl(
+            homeData.settings?.whatsapp_principal || SITE_CONFIG.whatsappNumber,
+            'Hola Moderna Dallas, quisiera recibir información sobre sus programas e inscripciones.'
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-dynamic inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:border-light-primary hover:text-light-primary"
+        >
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+          <span>Escribir por WhatsApp</span>
+        </a>
+      </aside>
+    </div>
+
+    <!-- 3 Branches -->
+    <div class="mb-6">
+      <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+        Encuéntranos en Cochabamba
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {
+        homeData.branches.map((branch, idx) => (
+          <article
+            data-reveal="up"
+            style={`--reveal-delay: ${idx * 90}ms;`}
+            class="card-dynamic bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant p-6 shadow-sm flex flex-col justify-between gap-5"
+          >
+            <div class="flex flex-col gap-3">
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="font-title text-title-lg text-light-on-surface">{branch.name}</h3>
+                {branch.isPrimary && (
+                  <span class="font-label text-meta uppercase text-light-primary">Sede Principal</span>
+                )}
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                {branch.address}
+              </p>
+              <div class="flex flex-col gap-1 pt-2 border-t border-light-outline-variant/60">
+                <span class="font-label text-label-sm uppercase text-light-on-surface-variant">
+                  Teléfonos
+                </span>
+                <span class="font-label text-meta tabular-nums text-light-primary tabular-nums">
+                  {branch.phones.join(' · ')}
+                </span>
+              </div>
+            </div>
+
+            <a
+              href={buildWhatsAppUrl(
+                branch.whatsapp,
+                `Hola Moderna Dallas (${branch.name}), quisiera información sobre sus planes y cursos.`
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-dynamic group inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:border-light-primary hover:text-light-primary"
+            >
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+              <span>WhatsApp {branch.name}</span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

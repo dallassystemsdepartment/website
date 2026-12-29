@@ -1,0 +1,121 @@
+---
+---
+
+<div
+  id="syllabus-modal"
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="syllabus-title"
+  class="fixed inset-0 z-50 bg-light-scrim/60 backdrop-blur-sm flex items-center justify-center p-4"
+>
+  <div class="bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-xl flex flex-col">
+    <!-- Large Editorial Cover Photo -->
+    <div class="relative w-full h-60 sm:h-72 overflow-hidden bg-light-surface-container-low shrink-0">
+      <img
+        id="syllabus-cover-img"
+        src="/images/course-styling-scissors.jpg"
+        alt="Programa Moderna Dallas"
+        class="w-full h-full object-cover object-top"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
+      <button
+        id="close-syllabus-btn"
+        type="button"
+        aria-label="Cerrar detalles del programa"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/55 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/75 transition-colors"
+      >
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </button>
+      <div class="absolute bottom-4 left-6 right-6 flex flex-col gap-1">
+        <span id="syllabus-duration" class="font-label text-meta text-white/90 uppercase tracking-wider"></span>
+        <h3 id="syllabus-title" class="font-headline text-headline-md text-white"></h3>
+      </div>
+    </div>
+
+    <div class="p-6 sm:p-7 flex flex-col gap-5">
+      <p id="syllabus-desc" class="font-body text-body-md text-light-on-surface-variant text-pretty"></p>
+
+      <!-- Student Experience Photo Gallery -->
+      <div class="flex flex-col gap-2.5">
+        <span class="font-label text-label-sm uppercase text-light-primary tracking-wider">
+          Vive la Experiencia en Salón y Pasarela
+        </span>
+        <div id="syllabus-photo-strip" class="grid grid-cols-3 gap-3">
+          <div class="h-24 sm:h-28 rounded-xl overflow-hidden bg-light-surface-container-low border border-light-outline-variant/60">
+            <img
+              src="/images/event-fashion-backstage.jpg"
+              alt="Prácticas editoriales en Moderna Dallas"
+              loading="lazy"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div class="h-24 sm:h-28 rounded-xl overflow-hidden bg-light-surface-container-low border border-light-outline-variant/60">
+            <img
+              src="/images/excursion-masterclass-runway.jpg"
+              alt="Masterclasses y formación práctica en vivo"
+              loading="lazy"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div class="h-24 sm:h-28 rounded-xl overflow-hidden bg-light-surface-container-low border border-light-outline-variant/60">
+            <img
+              src="/images/event-graduation-gala.jpg"
+              alt="Gala de graduación y pasarela de egresados"
+              loading="lazy"
+              class="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- High-Level Student Highlights (No Modules / No Hours) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-light-surface-container-low rounded-xl p-4">
+        <div class="flex items-start gap-2.5">
+          <span class="material-symbols-outlined text-[18px] text-light-primary mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+          <span class="font-body text-body-md text-light-on-surface">Práctica real supervisada en salón y laboratorio profesional.</span>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="material-symbols-outlined text-[18px] text-light-primary mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+          <span class="font-body text-body-md text-light-on-surface">Docentes especialistas activos en la industria de la belleza.</span>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="material-symbols-outlined text-[18px] text-light-primary mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+          <span class="font-body text-body-md text-light-on-surface">Participación en pasarelas, galas y eventos de tendencia.</span>
+        </div>
+        <div class="flex items-start gap-2.5">
+          <span class="material-symbols-outlined text-[18px] text-light-primary mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+          <span class="font-body text-body-md text-light-on-surface">Asesoría personalizada para inscripciones en nuestras 3 sedes.</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-light-outline-variant/60">
+        <a
+          href="/contacto"
+          class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors"
+        >
+          Ir al formulario de contacto
+        </a>
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            id="syllabus-dismiss-btn"
+            type="button"
+            class="px-5 py-2.5 rounded-full bg-light-surface-container-low text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-high transition-colors"
+          >
+            Cerrar
+          </button>
+          <a
+            href="/contacto"
+            id="syllabus-enroll-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-dynamic group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container"
+          >
+            <span>Solicitar Info por WhatsApp</span>
+            <span class="material-symbols-outlined text-[18px] arrow-nudge" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

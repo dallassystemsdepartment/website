@@ -1,0 +1,28 @@
+---
+interface Props {
+  id?: string;
+  variant?: 'primary' | 'soft' | 'subtle' | 'numeric';
+  class?: string;
+}
+
+const { id, variant = 'primary', class: className = '' } = Astro.props;
+
+const variantClasses = {
+  primary: 'bg-light-primary text-light-on-primary',
+  soft: 'bg-light-secondary-container text-light-on-secondary-container',
+  subtle: 'bg-light-primary/10 text-light-primary',
+  numeric: 'min-w-[24px] h-6 px-2 bg-light-primary text-light-on-primary tabular-nums justify-center',
+};
+---
+
+<span
+  id={id}
+  role="status"
+  class:list={[
+    'inline-flex items-center px-3 py-1 rounded-full font-label text-label-sm uppercase tracking-wider whitespace-nowrap',
+    variantClasses[variant],
+    className,
+  ]}
+>
+  <slot />
+</span>
